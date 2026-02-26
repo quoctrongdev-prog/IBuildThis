@@ -1,0 +1,52 @@
+import { db } from '@/db';
+import { products } from '@/db/schema';
+import { desc, eq } from 'drizzle-orm';
+import { connection } from 'next/server';
+import React from 'react'
+
+export async function  getFeaturedProducts() {
+    const productsData = await db.select().from
+    (products).where(eq(products.status, "approved"))
+    .orderBy(desc(products.voteCount))
+    return productsData;
+}
+
+export async function getAllApprovedProducts() {
+  const productsData = await db
+    .select()
+    .from(products)
+    .where(eq(products.status, "approved"))
+    .orderBy(desc(products.voteCount));
+
+  return productsData;
+}
+
+export async function getAllProducts() {
+  const productsData = await db
+    .select()
+    .from(products)
+    .orderBy(desc(products.voteCount));
+
+  return productsData;
+}
+
+export async function  getRecentlyFeaturedProducts() {
+    await connection();
+    const productsData = await getFeaturedProducts();
+    const oneWeekAgo = new Date();
+    oneWeekAgo.setDate(oneWeekAgo.getDate()-7);
+    
+    return productsData.filter(
+        (product) => 
+            product.createdAt && 
+            new Date(product.createdAt.toISOString()) >= oneWeekAgo
+        );
+}
+
+export async function getProductBySlug(slug: string){
+  const product = await db.select().from(products)
+  .where(eq(products.slug, slug))
+  
+  return product?.[0] ?? null;
+}
+
