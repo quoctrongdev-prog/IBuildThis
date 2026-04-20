@@ -23,6 +23,8 @@ git clone https://github.com/quoctrongdev-prog/IBuildThis
 ## Install dependencies
 ```bash
 npm install
+```
+```bash
 npm run dev
 ```
 
